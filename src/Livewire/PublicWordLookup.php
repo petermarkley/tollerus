@@ -47,7 +47,7 @@ class PublicWordLookup extends Component
     {
         $pageTitle = config('tollerus.public_page_title_base', 'Tollerus');
         if (config('tollerus.public_page_title_append', true)) {
-            $pageTitle .= ' My test page';
+            $pageTitle .= ' Dictionary';
         }
 
         // Initialize pessimistically
