@@ -76,6 +76,14 @@ it('correctly auto-inflects a native spelling', function () {
     (new FileImportSeeder())->run();
     $neography = Neography::where('machine_name', 'myneography')->firstOrFail();
     $particle = Form::where('transliterated', 'wampoo')->firstOrFail();
+    $otherNeography = $particle->language->neographies()->create([
+        'name' => 'Other Neography',
+        'machine_name' => 'otherneography',
+    ]);
+    $particle->nativeSpellings()->create([
+        'neography_id' => $otherNeography->id,
+        'spelling' => '-miri',
+    ]);
     $row = InflectionRow::firstOrFail();
     $row->src_particle = $particle->id;
     $row->morph_template = '{B}{P}';
@@ -103,4 +111,8 @@ it('correctly auto-inflects a native spelling', function () {
     // Test service
     $output = (new AutoInflector($row, $baseStr, MorphRulePatternType::Native, $neography->id))->inflect();
     expect($output)->toBe('farb');
+
+    // Neither rule should apply to the other neography.
+    $output = (new AutoInflector($row, 'talo', MorphRulePatternType::Native, $otherNeography->id))->inflect();
+    expect($output)->toBe('talo-miri');
 });
