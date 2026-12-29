@@ -89,14 +89,18 @@ final class AutoInflectorInput
         if ($particleString === null) {
             throw new \LogicException('The particle `Form` object has no native spelling!');
         }
-        $baseRegExs = $row->morphRules
+        $rules = $row->morphRules;
+        if ($type == MorphRulePatternType::Native) {
+            $rules = $rules->where('neography_id', $neographyId);
+        }
+        $baseRegExs = $rules
             ->filter(fn($t) =>
                 $t->pattern_type == $type &&
                 $t->target_type == MorphRuleTargetType::BaseInput
             )->sortBy('order')
             ->map->only(['pattern', 'replacement'])
             ->toArray();
-        $particleRegExs = $row->morphRules
+        $particleRegExs = $rules
             ->filter(fn($t) =>
                 $t->pattern_type == $type &&
                 $t->target_type == MorphRuleTargetType::ParticleInput
